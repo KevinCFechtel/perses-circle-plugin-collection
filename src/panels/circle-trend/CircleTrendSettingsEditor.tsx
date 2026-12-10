@@ -1,6 +1,6 @@
 import type { OptionsEditorProps } from '@perses-dev/plugin-system';
 import type { ReactElement } from 'react';
-import { EditorFrame, Flag, FormGrid, NumberField, SelectField, updateOption } from '../../components/editors/Fields';
+import { DensityField, EditorFrame, Flag, FormGrid, NumberField, SelectField, updateOption } from '../../components/editors/Fields';
 import { SeriesEditor } from '../../components/editors/SeriesEditor';
 import type { CircleTrendOptions } from './circle-trend-types';
 
@@ -9,6 +9,7 @@ export function CircleTrendSettingsEditor({ value, onChange, isReadonly }: Optio
   return (
     <EditorFrame title="Trend appearance" readonly={isReadonly}>
       <FormGrid>
+        <DensityField value={value} onChange={onChange} />
         <SelectField label="Layout" value={value.mode} options={['combined', 'separate', 'series-list']}
           fallback="Combined" onChange={(next) => set('mode', next)} />
         <SelectField label="Drawing style" value={value.style} options={['line', 'area', 'sparkline']}

@@ -18,7 +18,7 @@ export function CircleBarsComponent(props: CircleBarsProps): ReactElement {
   });
   const groups = [...Map.groupBy(rows, ({ series }) => unitKey(series.options.format)).entries()];
   return (
-    <PanelFrame data={data} hasContent={rows.length > 0}>
+    <PanelFrame data={data} density={spec.density} hasContent={rows.length > 0}>
       <div className="cp-stack">
         {groups.map(([key, elements]) => {
           const visible = rankBars(elements, spec.sort ?? 'desc', spec.top);

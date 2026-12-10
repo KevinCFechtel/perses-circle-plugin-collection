@@ -1,6 +1,6 @@
 import type { OptionsEditorProps } from '@perses-dev/plugin-system';
 import type { ReactElement } from 'react';
-import { EditorFrame, Flag, FormGrid, ListEditor, NumberField, SelectField, TextField, updateOption } from '../../components/editors/Fields';
+import { DensityField, EditorFrame, Flag, FormGrid, ListEditor, NumberField, SelectField, TextField, updateOption } from '../../components/editors/Fields';
 import { PresentationEditor, QuerySelector, SeriesFields } from '../../components/editors/PresentationEditor';
 import { SeriesEditor } from '../../components/editors/SeriesEditor';
 import { validLinkTemplate } from '../../utils/options';
@@ -11,6 +11,7 @@ export function CircleStatSettingsEditor({ value, onChange, isReadonly }: Option
   return (
     <EditorFrame title="Stat layout" readonly={isReadonly}>
       <FormGrid>
+        <DensityField value={value} onChange={onChange} />
         <SelectField label="Layout" value={value.layout} options={['single', 'horizontal', 'vertical', 'grid', 'key-value', 'grouped']}
           fallback="Responsive grid" onChange={(next) => onChange(updateOption(value, 'layout', next))} />
         <NumberField label="Grid columns" min={1} max={8} integer value={value.columns}

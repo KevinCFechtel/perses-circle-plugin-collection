@@ -226,6 +226,23 @@ const containerMemory = panel('container-memory', 'Container memory history', 'C
   metric(signal(ram + index * 250_000, index * 100_000, 90 + index * 80), { system, container }),
 ).join(' or '), '{{container}} · {{system}}')], 12, 8);
 
+const densityComparison = [traffic(), router, bars, status, table].map(({ id, height, definition }) => {
+  const { display, plugin, queries } = definition.spec;
+  const variants = ['normal', 'compact'].map((density) =>
+    panel(
+      `${id}-${density}`,
+      `${display.name} · ${density === 'compact' ? 'Compact' : 'Normal'}`,
+      plugin.kind,
+      { ...plugin.spec, density },
+      queries,
+      12,
+      height,
+      display.description,
+    ),
+  );
+  return [plugin.kind, variants];
+});
+
 const examples = [
   dashboard('circlepanels-demo', 'CirclePanels Demo', [
     ['Overview and trends', [traffic(), hostResources, ping, router, bars]],
@@ -243,6 +260,7 @@ const examples = [
   ], [
     { kind: 'ListVariable', spec: { name: 'host', plugin: { kind: 'StaticListVariable', spec: { values: ['NAS', 'Edge'] } } } },
   ]),
+  dashboard('density-comparison', 'CirclePanels · Normal vs Compact', densityComparison),
 ];
 
 for (const example of examples) {

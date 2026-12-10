@@ -1,31 +1,31 @@
-# CirclePanels: Regeln für Änderungen im Repository
+# CirclePanels: repository guidelines
 
-Diese Regeln gelten für das gesamte Repository. CirclePanels besteht aus fünf kompakten, passiven Monitoring-Panels in einem gemeinsamen Perses-Modul. Änderungen sollen Kennzahlen leichter erfassbar machen und die Bedienbarkeit bei kleinen Panelbreiten erhalten.
+These guidelines apply throughout the repository. CirclePanels contains five compact, passive monitoring panels in a shared Perses module. Changes should make metrics easier to scan and preserve usability at narrow panel widths.
 
-## Mobile-first und Designsystem
+## Mobile-first design
 
-- Prüfe Änderungen gedanklich zuerst bei **280–450 CSS-Pixeln Panelbreite**. Verwende die Breite des Panels, nicht die Breite des Browserfensters. Nutze CSS Grid, Flexbox und Container Queries. Lange Zahlen, Einheiten und Labels müssen lesbar bleiben und bei Bedarf umbrechen.
-- Perses bestimmt die äußere Panelgröße. Verwende den gemeinsamen Panelrahmen mit vertikalem Überlauf; verlasse dich nicht auf automatische Höhenanpassung. Vermeide horizontalen Überlauf, verschachtelte Karten, übergroße Einzelwerte, redundante Legenden und dicht beschriftete Achsen.
-- Verwende die gemeinsamen Komponenten in `src/components/` und die Panel-Tokens in `src/theme/panels.css`. Übernimm den Perses Light-/Dark-Mode. Zahlen sind neutral; Grün steht für gesund, Orange für Warnungen oder Updates, Rot für kritische Zustände und Grau für Unbekannt, fehlende oder veraltete Daten. Datenreihen erhalten unterscheidbare Farben. Statusinformationen benötigen Text oder Symbole zusätzlich zur Farbe.
-- Neue Charts sind native SVG-Darstellungen. Begrenze DOM und Pfadgröße anhand der verfügbaren Breite. Keine neue Chart-Bibliothek, dauerhafte Animation oder einzelne SVG-Knoten für jeden Rohmesspunkt.
+- Consider how every change will work at **280–450 CSS pixels of panel width**. Base layouts on the panel width rather than the browser viewport. Use CSS Grid, Flexbox, and container queries. Make sure long numbers, units, and labels remain readable and can wrap.
+- Perses sets the outer panel size. Use the shared panel frame with vertical scrolling for overflow. Do not rely on automatic height adjustment. Avoid horizontal overflow, nested cards, oversized values, redundant legends, and crowded axis labels.
+- Reuse components from `src/components/` and panel design tokens from `src/theme/panels.css`. Follow the Perses light or dark theme. Keep numeric values neutral. Use green for healthy, orange for warnings or updates, red for critical, and gray for unknown, missing, or stale data. Give series distinguishable colors and communicate status with text or symbols as well as color.
+- Use native SVG for new charts. Limit the number of DOM nodes and the size of paths based on the available width. Do not add a charting library, continuous animations, or one SVG node per raw sample.
 
-## Passive Diagramme und Touch-Gesten
+## Passive charts and touch gestures
 
-- Vertikales Scrollen muss auch über Diagrammen, Balken und Legenden möglich sein. Erhalte `touch-action: pan-y pinch-zoom` in den betroffenen Bereichen und Browser-Pinch-Zoom. Ein Panel kann blockierende Gestenregeln eines übergeordneten Perses-Grids nicht aufheben.
-- Implementiere keinen Brush-, Drag- oder Wheel-Zoom, keine Pointer Capture und keine Zeitbereichsauswahl per Ziehen. Verwende keine Touch-/Pointer-Handler oder `preventDefault()` für normales Scrollen. Ändere den globalen Dashboard-Zeitraum nicht aus der Visualisierung.
-- Links und optionale Details brauchen eine bewusste Aktivierung per Tap, Klick oder Tastatur. Verwende native Links oder Buttons und sichtbaren Tastaturfokus. Scrollen darf keine Aktivierung auslösen.
+- Vertical scrolling must work over charts, bars, and legends. Preserve `touch-action: pan-y pinch-zoom` in the relevant areas and allow browser pinch-to-zoom. A panel cannot override gesture restrictions imposed by its parent Perses grid.
+- Do not add brush, drag, or wheel zoom, pointer capture, or drag-to-select time ranges. Do not intercept normal scrolling with touch or pointer handlers or `preventDefault()`. Visualizations must not change the global dashboard time range.
+- Links and optional details should activate only through an intentional tap, click, or keyboard action. Use native links or buttons and make keyboard focus visible. Scrolling must not activate them.
 
-## Daten und Konfiguration
+## Data and configuration
 
-- Zielplattform ist Perses 0.55.1. Nutze den offiziellen Query-Kontext, die Zeitbereichs- und Theme-Integration sowie die SDK-Funktionen für Einheiten und Berechnungen. Datenzugriff, Dashboard-Variablen, Refresh und Proxy bleiben in Perses. Keine direkten Datasource-Requests, Polling-Intervalle oder Hintergrundservices hinzufügen.
-- Nutze `src/hooks/usePanelData.ts` und die gemeinsamen Daten- und Anzeigehelfer in `src/utils/`. Query-Indizes entsprechen der konfigurierten Reihenfolge; leere oder fehlgeschlagene Ergebnisse verändern sie nicht. Verwende Label-Schlüssel und -Werte als Teil der Serienidentität. Anzeigenamen, Kürzungen und Sortierreihenfolgen sind keine Identitäten.
-- Halte `0`, fehlende Messpunkte, Query-Fehler, unbekannte Zustände und veraltete Daten auseinander. Stelle `NaN` oder unendliche Werte nicht dar. Bewerte das Alter gegen das ausgewählte Zeitfenster. Gib bei fehlender Abdeckung keine Verfügbarkeit vor.
-- Visuelle Reduktion muss Spitzen, kritische Zustände und Datenlücken erhalten. Kennzahlen werden aus den vollständigen Abfragedaten berechnet. Ändere bei Arbeiten an CircleTable weder Join- noch Konfliktverhalten versehentlich; fehlende Status- oder Registry-Daten sind kein gesunder Zustand.
-- Änderungen an Optionen synchron in TypeScript, CUE, visuellen Editoren, Beispielen und Dokumentation umsetzen. Behalte bestehende Felder und sinnvolle Defaults bei, sofern die Aufgabe sie nicht bewusst ändert. Neue Panels im selben Modul registrieren: `package.json`, Federation-Exporte in `rsbuild.config.ts`, Panel-Exports und CUE-Schemas gehören zusammen.
-- Stelle Labels und JSON-Werte als Text dar. Keine unkontrollierten HTML-Inhalte oder Ausführung von Benutzercode. Verwende die gemeinsamen Linkfunktionen für kodierte Vorlagen und erlaubte URL-Schemata. Keine Zugangsdaten, externen Skripte, Fonts oder Icon-CDNs in Plugins oder Beispielen.
+- Target Perses 0.55.1. Use the official query context, time range and theme integration, and SDK functions for units and calculations. Perses handles data access, dashboard variables, refresh, and proxying. Do not add direct datasource requests, polling intervals, or background services.
+- Reuse `src/hooks/usePanelData.ts` and the shared data and display helpers in `src/utils/`. Query indexes follow the configured order, even when some results are empty or fail. Use label keys and values as part of series identity. Display names, truncation, and sort order are not identities.
+- Distinguish zero, missing samples, query errors, unknown statuses, and stale data. Do not display `NaN` or infinite values. Measure staleness against the selected time range. Do not report availability without data coverage.
+- Preserve peaks, critical states, and gaps when reducing data for display. Calculate metrics from the complete query results. Preserve join and conflict resolution behavior when changing CircleTable. Missing status or registry information does not indicate a healthy state.
+- Keep TypeScript, CUE, visual editors, examples, and documentation in sync when changing options. Preserve existing fields and sensible defaults unless the task explicitly changes them. Register new panels in the same module: update `package.json`, the federation exports in `rsbuild.config.ts`, the panel exports, and the CUE schemas together.
+- Render labels and JSON values as text. Do not render untrusted HTML or execute user-supplied code. Use the shared link helpers to encode templates and validate URL schemes. Do not add credentials, external scripts, fonts, or icon CDNs to plugins or examples.
 
-## Tests, Werkzeuge und Veröffentlichungen
+## Tests, tools, and releases
 
-- Browser-, Touch- und Perses-Integrationstests führt der Eigentümer selbst durch. Keine Browser oder Testserver dafür herunterladen, installieren oder starten. Dokumentiere bei relevanten UI-Änderungen die manuell zu prüfenden Fälle, insbesondere für 280, 320, 360 und 400 px, Light-/Dark-Mode und Scroll-Gesten.
-- Lokale Downloads, Installationen (einschließlich Paketmanager- und Browser-Caches) oder das Starten zusätzlicher Dienste brauchen vorher eine ausdrückliche Freigabe. Verwende bereits vorhandene Werkzeuge. Für automatische Codeprüfungen dienen die Unit-Tests und der bestehende GitHub-Workflow. Stelle nicht ausgeführte Prüfungen nicht als bestanden dar.
-- Installierbare Archive werden ausschließlich mit `percli plugin build` erzeugt. GitHub Actions auf vollständige Commit-SHAs pinnen. Pull Requests ohne Schreibberechtigungen und ohne Secrets prüfen. Assets nur nach erfolgreich abgeschlossenen Prüfungen an ein bereits veröffentlichtes, passendes Release hängen. Keinen Tag und keinen Commit auf dem Hauptbranch automatisch erstellen.
+- The repository owner runs browser, touch, and Perses integration tests. Do not download, install, or start browsers or test servers for this purpose. When changing the UI, document the cases requiring manual testing, especially panel widths of 280, 320, 360, and 400 px, both light and dark mode, and scroll gestures.
+- Local downloads, installations (including package manager and browser caches), and starting additional services require explicit advance approval. Use tools that are already available. Use the unit tests and the existing GitHub workflow for automated checks. Report a check as passed only if it ran successfully.
+- Build installable archives only with `percli plugin build`. Pin GitHub Actions to full commit SHAs. Run pull request checks without write access or secrets. Attach assets only to an existing, published release with the matching version and only after all checks pass. Do not automatically create tags or commits on the main branch.

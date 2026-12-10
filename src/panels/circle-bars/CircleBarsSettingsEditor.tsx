@@ -1,6 +1,6 @@
 import type { OptionsEditorProps } from '@perses-dev/plugin-system';
 import type { ReactElement } from 'react';
-import { EditorFrame, FormGrid, NumberField, SelectField, updateOption } from '../../components/editors/Fields';
+import { DensityField, EditorFrame, FormGrid, NumberField, SelectField, updateOption } from '../../components/editors/Fields';
 import { SeriesEditor } from '../../components/editors/SeriesEditor';
 import type { CircleBarsOptions } from './circle-bars-types';
 
@@ -8,6 +8,7 @@ export function CircleBarsSettingsEditor({ value, onChange, isReadonly }: Option
   return (
     <EditorFrame title="Ranking" readonly={isReadonly}>
       <FormGrid>
+        <DensityField value={value} onChange={onChange} />
         <SelectField label="Order" value={value.sort} options={[{ value: 'asc', label: 'Ascending' }, { value: 'desc', label: 'Descending' }]}
           fallback="Descending" onChange={(next) => onChange(updateOption(value, 'sort', next))} />
         <NumberField label="Top N per unit" value={value.top} min={1} integer

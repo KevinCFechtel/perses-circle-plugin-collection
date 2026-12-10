@@ -54,5 +54,6 @@ import (
 
 #Base: {
 	#SeriesOptions
+	density?: "normal" | "compact"
 	series?: [...#SeriesRule]
 }

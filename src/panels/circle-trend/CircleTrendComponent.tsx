@@ -57,7 +57,7 @@ export function CircleTrendComponent(props: CircleTrendProps): ReactElement {
   }
 
   return (
-    <PanelFrame data={data} hasContent={hasData}>
+    <PanelFrame data={data} density={spec.density} hasContent={hasData}>
       {mode === 'combined' ? (
         <div className="cp-stack">
           {[...byUnit.entries()].map(([key, items]) => (

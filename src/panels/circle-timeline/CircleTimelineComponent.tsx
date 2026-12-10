@@ -36,7 +36,7 @@ export function CircleTimelineComponent(props: CircleTimelineProps): ReactElemen
   }), [data.series, start, end, count, baseState, sampleSeconds]);
   const legend = new Set(histories.flatMap(({ paths }) => [...paths.keys()]));
   return (
-    <PanelFrame data={data} hasContent={histories.length > 0}>
+    <PanelFrame data={data} density={spec.density} hasContent={histories.length > 0}>
       <div className="cp-stack">
         {histories.map(({ series, history, paths }, index) => {
           const sample = series.samples.at(-1)?.[1] ?? null;

@@ -1,6 +1,6 @@
 import type { OptionsEditorProps } from '@perses-dev/plugin-system';
 import type { ReactElement } from 'react';
-import { EditorFrame, Flag, FormGrid, ListEditor, NumberField, SelectField, TextField, updateOption } from '../../components/editors/Fields';
+import { DensityField, EditorFrame, Flag, FormGrid, ListEditor, NumberField, SelectField, TextField, updateOption } from '../../components/editors/Fields';
 import { idPattern, PresentationEditor } from '../../components/editors/PresentationEditor';
 import { SeriesEditor } from '../../components/editors/SeriesEditor';
 import { validLinkTemplate } from '../../utils/options';
@@ -13,6 +13,7 @@ export function CircleTableSettingsEditor({ value, onChange, isReadonly }: Optio
   return (
     <EditorFrame title="Table options" readonly={isReadonly}>
       <FormGrid>
+        <DensityField value={value} onChange={onChange} />
         <TextField label="Join keys, separated by commas" value={value.joinKeys?.join(', ')}
           hint="Example: system, container. All keys must be present."
           validate={(next) => {
