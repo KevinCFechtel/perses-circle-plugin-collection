@@ -1,0 +1,103 @@
+name: CirclePanels CI and release
+
+'on':
+  push:
+    branches: ['**']
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@9f698171ed81b15d1823a05fc7211befd50c8ae0 # v6.0.3
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - name: Install dependencies from the lockfile
+        run: |
+          npm install --global npm@11.17.0 --ignore-scripts
+          npm ci
+      - name: Lint TypeScript and check types
+        run: |
+          ./node_modules/.bin/oxlint src
+          npm run type-check
+      - name: Run unit tests
+        run: npm test -- --no-passWithNoTests
+      - uses: cue-lang/setup-cue@a93fa358375740cd8b0078f76355512b9208acb1 # v1.0.1
+        with:
+          version: v0.17.1
+      - name: Install percli 0.55.1
+        run: |
+          bundle="$RUNNER_TEMP/perses_0.55.1_linux_amd64.tar.gz"
+          curl --fail --silent --show-error --location \
+            https://github.com/perses/perses/releases/download/v0.55.1/perses_0.55.1_linux_amd64.tar.gz \
+            --output "$bundle"
+          printf '%s  %s\n' '7c38ace5ce665e22d7d4f823b8bc0c8e91f9bcef381f218d8c564e0fe62ba750' "$bundle" |
+            sha256sum --check
+          mkdir -p "$RUNNER_TEMP/circlepanels-bin"
+          tar -xzf "$bundle" -C "$RUNNER_TEMP/circlepanels-bin" percli
+          echo "$RUNNER_TEMP/circlepanels-bin" >> "$GITHUB_PATH"
+      - name: Validate CUE schemas and build the plugin archive
+        run: |
+          cue mod tidy
+          percli plugin lint
+          percli plugin build
+      - name: Check archive and write SHA256
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_EVENT_NAME" == release && "$RELEASE_TAG" != "v$version" ]]; then
+            echo 'Release tag must match the package.json version (v<version>).'
+            exit 1
+          fi
+          archive="CirclePanels-$version.tar.gz"
+          contents=$(tar -tzf "$archive")
+          for file in mf-manifest.json cue.mod/module.cue schemas/common/options.cue; do
+            grep -Fxq "$file" <<< "$contents"
+          done
+          for panel in trend stat bars timeline table; do
+            grep -Fxq "schemas/panels/circle-$panel/circle-$panel.cue" <<< "$contents"
+          done
+          tar -xOzf "$archive" mf-manifest.json | jq -e \
+            '([.exposes[].name] | sort) == ["CircleBars", "CircleStat", "CircleTable", "CircleTimeline", "CircleTrend"]'
+          sha256sum -- "$archive" > "$archive.sha256"
+      - name: Stage release assets
+        if: github.event_name == 'release'
+        uses: actions/upload-artifact@bbbca2ddaa5d8feaa63e36b76fdaad77386f024f # v7.0.0
+        with:
+          name: circlepanels-release
+          path: |
+            CirclePanels-*.tar.gz
+            CirclePanels-*.tar.gz.sha256
+          if-no-files-found: error
+
+  publish:
+    if: github.event_name == 'release'
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@70fc10c6e5e1ce46ad2ea6f2b72d43f7d47b13c3 # v8.0.0
+        with:
+          name: circlepanels-release
+      - name: Upload to the existing GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          archive="CirclePanels-${RELEASE_TAG#v}.tar.gz"
+          sha256sum --check "$archive.sha256"
+          gh release upload "$RELEASE_TAG" "$archive" "$archive.sha256"

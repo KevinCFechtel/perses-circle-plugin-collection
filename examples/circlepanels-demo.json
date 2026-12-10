@@ -1,0 +1,893 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "circlepanels-demo",
+    "project": "circlepanels-demo"
+  },
+  "spec": {
+    "display": {
+      "name": "CirclePanels Demo"
+    },
+    "duration": "30m",
+    "panels": {
+      "traffic": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Internet traffic"
+          },
+          "plugin": {
+            "kind": "CircleTrend",
+            "spec": {
+              "mode": "combined",
+              "format": {
+                "unit": "decbits/sec",
+                "decimalPlaces": 2,
+                "shortValues": true
+              },
+              "style": "area",
+              "min": 0,
+              "showX": true,
+              "showY": true,
+              "series": [
+                {
+                  "query": 0,
+                  "color": "#2981ea"
+                },
+                {
+                  "query": 1,
+                  "color": "#148e87"
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(5320000 + 2500000 * sin(time() / 88 + 0))",
+                    "seriesNameFormat": "Download",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(240000 + 200000 * sin(time() / 52 + 0))",
+                    "seriesNameFormat": "Upload",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "cpu-ram": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "CPU and RAM"
+          },
+          "plugin": {
+            "kind": "CircleTrend",
+            "spec": {
+              "mode": "separate",
+              "format": {
+                "unit": "percent",
+                "decimalPlaces": 1
+              },
+              "min": 0,
+              "max": 100,
+              "showStats": true,
+              "series": [
+                {
+                  "query": 0,
+                  "thresholds": [
+                    {
+                      "value": 85,
+                      "state": "warning"
+                    }
+                  ]
+                }
+              ],
+              "showThresholds": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(7 + 4 * sin(time() / 80 + 0))",
+                    "seriesNameFormat": "CPU",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(24.6 + 6 * sin(time() / 240 + 0))",
+                    "seriesNameFormat": "RAM",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "ping": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Ping latency"
+          },
+          "plugin": {
+            "kind": "CircleTrend",
+            "spec": {
+              "mode": "series-list",
+              "style": "sparkline",
+              "format": {
+                "unit": "milliseconds",
+                "decimalPlaces": 2
+              },
+              "showX": true,
+              "sharedScale": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(2.3 + 0.69 * sin(time() / 70 + 0)), \"target\", \"Gateway Backbone\", \"__name__\", \".*\") or label_replace(vector(12.1 + 3.63 * sin(time() / 150 + 0)), \"target\", \"Gateway Backup\", \"__name__\", \".*\") or label_replace(vector(1.4 + 0.42 * sin(time() / 230 + 0)), \"target\", \"Container Backbone\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{target}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "router": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Router overview"
+          },
+          "plugin": {
+            "kind": "CircleStat",
+            "spec": {
+              "layout": "grouped",
+              "columns": 3,
+              "items": [
+                {
+                  "query": 0,
+                  "name": "Router",
+                  "header": true,
+                  "icon": "network",
+                  "mappings": [
+                    {
+                      "equals": 0,
+                      "text": "Offline",
+                      "state": "critical"
+                    },
+                    {
+                      "equals": 1,
+                      "text": "Online",
+                      "state": "ok"
+                    }
+                  ],
+                  "link": "/projects/circlepanels-demo/dashboards/network-monitoring"
+                },
+                {
+                  "query": 1,
+                  "name": "Download",
+                  "group": "Internet",
+                  "format": {
+                    "unit": "decbits/sec",
+                    "decimalPlaces": 2,
+                    "shortValues": true
+                  },
+                  "sparkline": true
+                },
+                {
+                  "query": 2,
+                  "name": "Upload",
+                  "group": "Internet",
+                  "format": {
+                    "unit": "decbits/sec",
+                    "decimalPlaces": 2,
+                    "shortValues": true
+                  },
+                  "sparkline": true
+                },
+                {
+                  "query": 3,
+                  "name": "CPU",
+                  "group": "Resources",
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  },
+                  "progressMax": 100
+                },
+                {
+                  "query": 4,
+                  "name": "RAM",
+                  "group": "Resources",
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  },
+                  "progressMax": 100
+                },
+                {
+                  "query": 5,
+                  "name": "Temperature",
+                  "group": "Resources",
+                  "format": {
+                    "unit": "celsius",
+                    "decimalPlaces": 0
+                  }
+                },
+                {
+                  "query": 6,
+                  "name": "Uptime",
+                  "group": "System",
+                  "format": {
+                    "unit": "seconds"
+                  },
+                  "icon": "clock"
+                },
+                {
+                  "query": 7,
+                  "name": "RouterOS",
+                  "group": "System",
+                  "valueLabel": "version"
+                },
+                {
+                  "query": 8,
+                  "name": "Latest RouterOS",
+                  "group": "System",
+                  "valueLabel": "version"
+                },
+                {
+                  "query": 9,
+                  "name": "Registry",
+                  "group": "System",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Update available",
+                      "state": "warning"
+                    }
+                  ]
+                },
+                {
+                  "query": 10,
+                  "name": "Public IP (example)",
+                  "group": "System",
+                  "valueLabel": "public_ip"
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(1)",
+                    "seriesNameFormat": "Reachability",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(5320000 + 2500000 * sin(time() / 88 + 0))",
+                    "seriesNameFormat": "Download",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(240000 + 200000 * sin(time() / 52 + 0))",
+                    "seriesNameFormat": "Upload",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(7 + 4 * sin(time() / 80 + 0))",
+                    "seriesNameFormat": "CPU",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(24.6 + 6 * sin(time() / 240 + 0))",
+                    "seriesNameFormat": "Memory",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(35)",
+                    "seriesNameFormat": "Temperature",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(172800)",
+                    "seriesNameFormat": "Uptime",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(1), \"version\", \"7.25.2\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "RouterOS installed",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(1), \"version\", \"7.25.3\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "RouterOS latest",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(1)",
+                    "seriesNameFormat": "Registry",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(1), \"public_ip\", \"198.51.100.42\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "Public IP",
+                    "instant": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "top-devices": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Top devices · downloads"
+          },
+          "plugin": {
+            "kind": "CircleBars",
+            "spec": {
+              "format": {
+                "unit": "bytes",
+                "decimalPlaces": 1,
+                "shortValues": true
+              },
+              "sort": "desc",
+              "top": 5,
+              "series": [
+                {
+                  "query": 0,
+                  "match": [
+                    {
+                      "label": "device",
+                      "value": "MacBook Air"
+                    }
+                  ],
+                  "color": "#148e87"
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(960285901), \"device\", \"Synology NAS — encrypted replication and media archive\", \"__name__\", \".*\") or label_replace(vector(574619648), \"device\", \"iPad — family network\", \"__name__\", \".*\") or label_replace(vector(65011712), \"device\", \"MacBook Air\", \"__name__\", \".*\") or label_replace(vector(400000), \"device\", \"a-very-long-advertising-endpoint-without-spaces.cdn.example.invalid\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{device}}",
+                    "instant": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "wireguard": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "WireGuard · handshake age",
+            "description": "Simulated handshake age: OK <180 s, Warning ≥180 s, Critical ≥300 s. The backup has gaps."
+          },
+          "plugin": {
+            "kind": "CircleTimeline",
+            "spec": {
+              "thresholds": [
+                {
+                  "value": 0,
+                  "state": "ok"
+                },
+                {
+                  "value": 180,
+                  "state": "warning"
+                },
+                {
+                  "value": 300,
+                  "state": "critical"
+                }
+              ],
+              "showAvailability": true,
+              "showLast": true,
+              "showX": true,
+              "series": [
+                {
+                  "query": 1,
+                  "match": [
+                    {
+                      "label": "target",
+                      "value": "Gateway Backup"
+                    }
+                  ],
+                  "staleAfterSeconds": 30
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(time() % 80), \"target\", \"Container Backbone\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{target}}",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "(label_replace(vector(time() % 480), \"target\", \"Gateway Backup\", \"__name__\", \".*\")) and on() (vector(time() % 240) < 198)",
+                    "seriesNameFormat": "{{target}}",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(time() % 260), \"target\", \"Gateway Backbone\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{target}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "connectivity": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Connectivity · blackbox-style probes"
+          },
+          "plugin": {
+            "kind": "CircleTimeline",
+            "spec": {
+              "showAvailability": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "(label_replace(vector(1), \"target\", \"Primary WAN\", \"__name__\", \".*\")) or (label_replace(vector((time() % 390 < bool 355)), \"target\", \"Backup WAN\", \"__name__\", \".*\"))",
+                    "seriesNameFormat": "{{target}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "containers": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Containers on multiple hosts"
+          },
+          "plugin": {
+            "kind": "CircleTable",
+            "spec": {
+              "joinKeys": [
+                "system",
+                "container"
+              ],
+              "sort": {
+                "column": "host",
+                "direction": "asc"
+              },
+              "summary": true,
+              "link": "/projects/circlepanels-demo/dashboards/server-containers?var-host={{system}}",
+              "columns": [
+                {
+                  "id": "container",
+                  "title": "Container",
+                  "source": "label",
+                  "key": "container"
+                },
+                {
+                  "id": "host",
+                  "title": "Host",
+                  "source": "label",
+                  "key": "system",
+                  "filter": true
+                },
+                {
+                  "id": "status",
+                  "title": "Status",
+                  "source": "value",
+                  "query": 0,
+                  "filter": true,
+                  "summary": "health",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Running",
+                      "state": "ok"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "Stopped",
+                      "state": "critical"
+                    }
+                  ]
+                },
+                {
+                  "id": "health",
+                  "title": "Health",
+                  "source": "value",
+                  "query": 1,
+                  "summary": "health",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Healthy",
+                      "state": "ok"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "Unhealthy",
+                      "state": "critical"
+                    }
+                  ]
+                },
+                {
+                  "id": "update",
+                  "title": "Update",
+                  "source": "value",
+                  "query": 2,
+                  "filter": true,
+                  "summary": "update",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Update available",
+                      "state": "warning"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "No update reported",
+                      "state": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "id": "cpu",
+                  "title": "CPU",
+                  "source": "value",
+                  "query": 3,
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  }
+                },
+                {
+                  "id": "ram",
+                  "title": "RAM",
+                  "source": "value",
+                  "query": 4,
+                  "format": {
+                    "unit": "bytes",
+                    "decimalPlaces": 1,
+                    "shortValues": true
+                  }
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1.1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.2), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(154140672), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(200278016), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(21744000), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Overview and trends"
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "content": {
+                "$ref": "#/spec/panels/traffic"
+              }
+            },
+            {
+              "x": 8,
+              "y": 0,
+              "width": 8,
+              "height": 6,
+              "content": {
+                "$ref": "#/spec/panels/cpu-ram"
+              }
+            },
+            {
+              "x": 16,
+              "y": 0,
+              "width": 8,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/ping"
+              }
+            },
+            {
+              "x": 0,
+              "y": 8,
+              "width": 12,
+              "height": 11,
+              "content": {
+                "$ref": "#/spec/panels/router"
+              }
+            },
+            {
+              "x": 12,
+              "y": 8,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/top-devices"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Status history"
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/wireguard"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 7,
+              "content": {
+                "$ref": "#/spec/panels/connectivity"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Joined inventory"
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 24,
+              "height": 11,
+              "content": {
+                "$ref": "#/spec/panels/containers"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

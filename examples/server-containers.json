@@ -1,0 +1,527 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "server-containers",
+    "project": "circlepanels-demo"
+  },
+  "spec": {
+    "display": {
+      "name": "Server & Container Monitoring · synthetic"
+    },
+    "duration": "30m",
+    "variables": [
+      {
+        "kind": "ListVariable",
+        "spec": {
+          "name": "host",
+          "plugin": {
+            "kind": "StaticListVariable",
+            "spec": {
+              "values": [
+                "NAS",
+                "Edge"
+              ]
+            }
+          }
+        }
+      }
+    ],
+    "panels": {
+      "host": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Host overview · $host"
+          },
+          "plugin": {
+            "kind": "CircleStat",
+            "spec": {
+              "layout": "grouped",
+              "columns": 2,
+              "items": [
+                {
+                  "query": 0,
+                  "header": true,
+                  "icon": "host",
+                  "mappings": [
+                    {
+                      "equals": 0,
+                      "text": "Offline",
+                      "state": "critical"
+                    },
+                    {
+                      "equals": 1,
+                      "text": "Online",
+                      "state": "ok"
+                    }
+                  ]
+                },
+                {
+                  "query": 1,
+                  "group": "Resources",
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  },
+                  "progressMax": 100,
+                  "sparkline": true
+                },
+                {
+                  "query": 2,
+                  "group": "Resources",
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  },
+                  "progressMax": 100
+                },
+                {
+                  "query": 3,
+                  "group": "Resources",
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  },
+                  "progressMax": 100
+                },
+                {
+                  "query": 4,
+                  "group": "Resources",
+                  "mappings": [
+                    {
+                      "equals": 52,
+                      "text": "52/52",
+                      "state": "ok"
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(vector(1), \"system\", \"$host\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(1.1 + 0.7 * sin(time() / 80 + 0))",
+                    "seriesNameFormat": "CPU",
+                    "instant": false
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(59.4)",
+                    "seriesNameFormat": "Memory",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(12)",
+                    "seriesNameFormat": "Disk",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "vector(52)",
+                    "seriesNameFormat": "System services",
+                    "instant": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "container-history": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Container CPU history"
+          },
+          "plugin": {
+            "kind": "CircleTrend",
+            "spec": {
+              "mode": "series-list",
+              "format": {
+                "unit": "percent",
+                "decimalPlaces": 1
+              },
+              "sharedScale": true,
+              "min": 0,
+              "max": 4,
+              "showX": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1.1 + 0.2 * sin(time() / 60 + 0)), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.5 + 0.2 * sin(time() / 140 + 0)), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.8 + 0.2 * sin(time() / 220 + 0)), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1.4000000000000001 + 0.2 * sin(time() / 300 + 0)), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "container-memory": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Container memory history"
+          },
+          "plugin": {
+            "kind": "CircleTrend",
+            "spec": {
+              "mode": "separate",
+              "format": {
+                "unit": "bytes",
+                "decimalPlaces": 1,
+                "shortValues": true
+              },
+              "style": "area",
+              "showStats": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(154140672 + 0 * sin(time() / 90 + 0)), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(200528016 + 100000 * sin(time() / 170 + 0)), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(500000 + 200000 * sin(time() / 250 + 0)), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(22494000 + 300000 * sin(time() / 330 + 0)), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "container-health": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Container health check history"
+          },
+          "plugin": {
+            "kind": "CircleTimeline",
+            "spec": {
+              "showAvailability": true,
+              "showLast": true
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": false
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      "containers": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Containers on multiple hosts"
+          },
+          "plugin": {
+            "kind": "CircleTable",
+            "spec": {
+              "joinKeys": [
+                "system",
+                "container"
+              ],
+              "sort": {
+                "column": "host",
+                "direction": "asc"
+              },
+              "summary": true,
+              "link": "/projects/circlepanels-demo/dashboards/server-containers?var-host={{system}}",
+              "columns": [
+                {
+                  "id": "container",
+                  "title": "Container",
+                  "source": "label",
+                  "key": "container"
+                },
+                {
+                  "id": "host",
+                  "title": "Host",
+                  "source": "label",
+                  "key": "system",
+                  "filter": true
+                },
+                {
+                  "id": "status",
+                  "title": "Status",
+                  "source": "value",
+                  "query": 0,
+                  "filter": true,
+                  "summary": "health",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Running",
+                      "state": "ok"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "Stopped",
+                      "state": "critical"
+                    }
+                  ]
+                },
+                {
+                  "id": "health",
+                  "title": "Health",
+                  "source": "value",
+                  "query": 1,
+                  "summary": "health",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Healthy",
+                      "state": "ok"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "Unhealthy",
+                      "state": "critical"
+                    }
+                  ]
+                },
+                {
+                  "id": "update",
+                  "title": "Update",
+                  "source": "value",
+                  "query": 2,
+                  "filter": true,
+                  "summary": "update",
+                  "mappings": [
+                    {
+                      "equals": 1,
+                      "text": "Update available",
+                      "state": "warning"
+                    },
+                    {
+                      "equals": 0,
+                      "text": "No update reported",
+                      "state": "unknown"
+                    }
+                  ]
+                },
+                {
+                  "id": "cpu",
+                  "title": "CPU",
+                  "source": "value",
+                  "query": 3,
+                  "format": {
+                    "unit": "percent",
+                    "decimalPlaces": 1
+                  }
+                },
+                {
+                  "id": "ram",
+                  "title": "RAM",
+                  "source": "value",
+                  "query": 4,
+                  "format": {
+                    "unit": "bytes",
+                    "decimalPlaces": 1,
+                    "shortValues": true
+                  }
+                }
+              ]
+            }
+          },
+          "queries": [
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(1.1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.1), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(0.2), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            },
+            {
+              "kind": "TimeSeriesQuery",
+              "spec": {
+                "plugin": {
+                  "kind": "PrometheusTimeSeriesQuery",
+                  "spec": {
+                    "query": "label_replace(label_replace(vector(154140672), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(200278016), \"system\", \"NAS\", \"__name__\", \".*\"), \"container\", \"Perses\", \"__name__\", \".*\") or label_replace(label_replace(vector(0), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"Prometheus\", \"__name__\", \".*\") or label_replace(label_replace(vector(21744000), \"system\", \"Edge\", \"__name__\", \".*\"), \"container\", \"DNS\", \"__name__\", \".*\")",
+                    "seriesNameFormat": "{{container}} · {{system}}",
+                    "instant": true
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Host and historical resources"
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/host"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 9,
+              "content": {
+                "$ref": "#/spec/panels/container-history"
+              }
+            },
+            {
+              "x": 0,
+              "y": 9,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/container-memory"
+              }
+            },
+            {
+              "x": 12,
+              "y": 9,
+              "width": 12,
+              "height": 8,
+              "content": {
+                "$ref": "#/spec/panels/container-health"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "kind": "Grid",
+        "spec": {
+          "display": {
+            "title": "Joined inventory"
+          },
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 24,
+              "height": 11,
+              "content": {
+                "$ref": "#/spec/panels/containers"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
