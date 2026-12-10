@@ -5,6 +5,7 @@ export const states = ['ok', 'warning', 'critical', 'unknown', 'noData'] as cons
 export type State = (typeof states)[number];
 export const calculations = ['last', 'last-number', 'min', 'max', 'mean', 'sum'] as const;
 export type Calculation = (typeof calculations)[number];
+export type Density = 'normal' | 'compact';
 
 export interface Mapping {
   equals: number | string | boolean;
@@ -41,6 +42,7 @@ export interface SeriesRule extends SeriesOptions {
 }
 
 export interface BaseOptions extends SeriesOptions {
+  density?: Density;
   series?: SeriesRule[];
 }
 

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ReactElement, ReactNode } from 'react';
+import type { BaseOptions } from '../../utils/options';
 
 export type Choice<T extends string> = T | { value: T; label: string };
 
@@ -102,6 +103,23 @@ export function Flag({ label, value, onChange }: { label: string; value?: boolea
 
 export function FormGrid({ children }: { children: ReactNode }): ReactElement {
   return <div className="cp-form-grid">{children}</div>;
+}
+
+export function DensityField<T extends BaseOptions>({
+  value, onChange,
+}: {
+  value: T;
+  onChange: (next: T) => void;
+}): ReactElement {
+  return (
+    <SelectField
+      label="Density"
+      value={value.density === 'compact' ? 'compact' : undefined}
+      options={[{ value: 'compact', label: 'Compact' }]}
+      fallback="Normal (default)"
+      onChange={(density) => onChange(updateOption(value, 'density', density))}
+    />
+  );
 }
 
 export function EditorFrame({ title, readonly, children }: { title: string; readonly?: boolean; children: ReactNode }): ReactElement {

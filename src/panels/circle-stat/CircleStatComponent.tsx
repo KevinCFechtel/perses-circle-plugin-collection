@@ -75,7 +75,7 @@ export function CircleStatComponent(props: CircleStatProps): ReactElement {
   if (layout === 'grid' || layout === 'grouped') listClass = 'cp-grid';
   else if (layout === 'horizontal') listClass = 'cp-stat-horizontal';
   return (
-    <PanelFrame data={data} hasContent={items.length > 0} partial={items.some(({ series }) => !series) && !!data.series.length}>
+    <PanelFrame data={data} density={spec.density} hasContent={items.length > 0} partial={items.some(({ series }) => !series) && !!data.series.length}>
       <div className="cp-stack">
         {headers.length > 0 && <div className="cp-stat-header">{headers.map((entry) => item(entry, true))}</div>}
         {[...groups.entries()].map(([group, entries]) => (

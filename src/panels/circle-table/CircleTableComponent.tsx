@@ -42,7 +42,7 @@ export function CircleTableComponent(props: CircleTableProps): ReactElement {
   }
 
   return (
-    <PanelFrame data={data} partial={partial} hasContent={rows.length > 0}>
+    <PanelFrame data={data} density={spec.density} partial={partial} hasContent={rows.length > 0}>
       <div className="cp-stack">
         {counts && <div className="cp-details" aria-label="Summary">{rows.length} entries · {counts.errors} errors · {counts.updates} updates</div>}
         {unjoined > 0 && <div className="cp-details">{unjoined} without complete join keys · shown separately</div>}
