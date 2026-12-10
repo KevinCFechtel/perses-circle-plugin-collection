@@ -91,7 +91,7 @@ describe('display options', () => {
     expect(formatNumber(24.6, { unit: 'percent', decimalPlaces: 1 })).toBe('24.6%');
     expect(formatNumber(1024 ** 2, { unit: 'bytes', decimalPlaces: 1, shortValues: true })).toContain('MiB');
     expect(formatNumber(0.000001)).toBe('0.000001');
-    expect(formatNumber(15_826_000, { unit: 'decimal', decimalPlaces: 0 })).toBe('15,826,000');
+    expect(formatNumber(15_826_000, { unit: 'decimal', decimalPlaces: 0, shortValues: false })).toBe('15,826,000');
     expect(formatNumber(NaN)).toBe('—');
   });
 

@@ -21,10 +21,11 @@ export function extentFor(series: Series[], settings: ScaleOptions, guideValues:
   if (Number.isFinite(settings.min)) low = settings.min as number;
   if (Number.isFinite(settings.max)) high = settings.max as number;
   if (low >= high) {
-    const pad = Math.abs(low) * 0.05 || 1;
+    const anchor = settings.max ?? low;
+    const pad = Math.abs(anchor) * 0.05 || 1;
     if (settings.max === undefined) high = low + pad;
-    if (settings.min === undefined) low = high - pad;
-    if (low >= high) return [Math.min(low, high) - pad, Math.max(low, high) + pad];
+    if (settings.min === undefined) low = anchor - pad;
+    if (low >= high) [low, high] = [Math.min(low, high) - pad, Math.max(low, high) + pad];
   }
   return [Math.max(-Number.MAX_VALUE, low), Math.min(Number.MAX_VALUE, high)];
 }

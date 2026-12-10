@@ -6,8 +6,9 @@ import { downsample, extentFor, fraction, plotPaths } from './plot';
 
 describe('trend geometry', () => {
   it('limits points independently of input size, preserving short extrema and end points', () => {
+    const spikes = new Map([[1234, 250], [1235, -250]]);
     const input: TimeSeriesValueTuple[] = Array.from({ length: 10_000 }, (_, time) => [
-      time, time === 1234 ? 250 : time === 1235 ? -250 : 9,
+      time, spikes.get(time) ?? 9,
     ]);
     const points = downsample(input, [0, 10_000], 50, 1);
     expect(points.length).toBeLessThanOrEqual(200);
