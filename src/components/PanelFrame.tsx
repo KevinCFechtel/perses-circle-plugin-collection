@@ -6,26 +6,28 @@ import type { Density } from '../utils/options';
 import '../theme/panels.css';
 
 interface Props {
-  data: PanelData;
+  data?: Pick<PanelData, 'errors' | 'loading' | 'partial'>;
   hasContent: boolean;
   partial?: boolean;
   density?: Density;
+  emptyMessage?: string;
   children?: ReactNode;
 }
 
-export function PanelFrame({ data, hasContent, partial, density = 'normal', children }: Props): ReactElement {
+export function PanelFrame({ data, hasContent, partial, density = 'normal', emptyMessage = 'No data', children }: Props): ReactElement {
   const { palette } = useTheme() as Partial<Theme>;
+  const { errors = 0, loading, partial: partialData } = data ?? {};
   let message: string | undefined;
-  if (data.errors && !hasContent) message = 'Query error';
-  else if (data.loading && !hasContent) message = 'Loading…';
-  else if (data.partial || partial || data.errors) message = 'Partial data';
-  else if (!hasContent) message = 'No data';
+  if (errors && !hasContent) message = 'Query error';
+  else if (loading && !hasContent) message = 'Loading…';
+  else if (partialData || partial || errors) message = 'Partial data';
+  else if (!hasContent) message = emptyMessage;
 
   return (
     <div className="cp-panel" data-density={density} data-mode={palette?.mode} style={{ color: palette?.text.primary }}>
       {message && (
         <output className="cp-notice">
-          {message}{data.errors > 0 && hasContent ? ` · ${data.errors} failed ${data.errors === 1 ? 'query' : 'queries'}` : ''}
+          {message}{errors > 0 && hasContent ? ` · ${errors} failed ${errors === 1 ? 'query' : 'queries'}` : ''}
         </output>
       )}
       {hasContent && children}

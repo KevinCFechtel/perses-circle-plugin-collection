@@ -49,6 +49,7 @@ jobs:
       - name: Validate CUE schemas and build the plugin archive
         run: |
           cue mod tidy
+          npm run test:schemas
           percli plugin lint
           percli plugin build
       - name: Check archive and write SHA256
@@ -65,11 +66,11 @@ jobs:
           for file in mf-manifest.json cue.mod/module.cue schemas/common/options.cue; do
             grep -Fxq "$file" <<< "$contents"
           done
-          for panel in trend stat bars timeline table; do
+          for panel in trend stat bars timeline table links; do
             grep -Fxq "schemas/panels/circle-$panel/circle-$panel.cue" <<< "$contents"
           done
           tar -xOzf "$archive" mf-manifest.json | jq -e \
-            '([.exposes[].name] | sort) == ["CircleBars", "CircleStat", "CircleTable", "CircleTimeline", "CircleTrend"]'
+            '([.exposes[].name] | sort) == ["CircleBars", "CircleLinks", "CircleStat", "CircleTable", "CircleTimeline", "CircleTrend"]'
           sha256sum -- "$archive" > "$archive.sha256"
       - name: Stage release assets
         if: github.event_name == 'release'

@@ -18,6 +18,7 @@ const exposedModules: ModuleFederationOptions['exposes'] = [
   { './CircleBars': './src/panels/circle-bars' },
   { './CircleTimeline': './src/panels/circle-timeline' },
   { './CircleTable': './src/panels/circle-table' },
+  { './CircleLinks': './src/panels/circle-links' },
 ];
 
 export default defineConfig({
