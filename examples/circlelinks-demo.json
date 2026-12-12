@@ -1,0 +1,140 @@
+{
+  "kind": "Dashboard",
+  "metadata": {
+    "name": "circlelinks-demo",
+    "project": "circlepanels-demo"
+  },
+  "spec": {
+    "display": {
+      "name": "CircleLinks · Application Launcher"
+    },
+    "panels": {
+      "launcher-grid": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Application Launcher · Grid"
+          },
+          "plugin": {
+            "kind": "CircleLinks",
+            "spec": {
+              "layout": "grid",
+              "openInNewTab": true,
+              "groups": [
+                {
+                  "title": "Server Management",
+                  "description": "Access servers, containers, and backups.",
+                  "links": [
+                    {
+                      "name": "Container",
+                      "url": "https://container.example.org:9443",
+                      "icon": "container"
+                    },
+                    {
+                      "name": "Gateway",
+                      "url": "https://gateway.example.org:9443",
+                      "icon": "network"
+                    },
+                    {
+                      "name": "Gateway backup",
+                      "url": "https://backup.example.org:9443",
+                      "icon": "backup"
+                    }
+                  ]
+                },
+                {
+                  "title": "Infrastructure",
+                  "links": [
+                    {
+                      "name": "Monitoring",
+                      "url": "https://monitoring.example.org",
+                      "icon": "monitoring",
+                      "description": "Server and container health"
+                    },
+                    {
+                      "name": "Router",
+                      "url": "https://router.example.org",
+                      "icon": "router"
+                    },
+                    {
+                      "name": "NAS",
+                      "url": "https://nas.example.org",
+                      "icon": "storage"
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      },
+      "launcher-list": {
+        "kind": "Panel",
+        "spec": {
+          "display": {
+            "name": "Application Launcher · List"
+          },
+          "plugin": {
+            "kind": "CircleLinks",
+            "spec": {
+              "layout": "list",
+              "density": "compact",
+              "openInNewTab": false,
+              "showExternalIcon": true,
+              "groups": [
+                {
+                  "links": [
+                    {
+                      "name": "CirclePanels demo",
+                      "url": "/projects/circlepanels-demo/dashboards/circlepanels-demo",
+                      "icon": "dashboard",
+                      "description": "Open the monitoring dashboard in this tab"
+                    },
+                    {
+                      "name": "Network monitoring",
+                      "url": "./network-monitoring",
+                      "icon": "network"
+                    },
+                    {
+                      "name": "Perses documentation",
+                      "url": "https://perses.dev/perses/docs/",
+                      "description": "Open the Perses documentation in a new tab",
+                      "openInNewTab": true
+                    }
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "layouts": [
+      {
+        "kind": "Grid",
+        "spec": {
+          "items": [
+            {
+              "x": 0,
+              "y": 0,
+              "width": 12,
+              "height": 9,
+              "content": {
+                "$ref": "#/spec/panels/launcher-grid"
+              }
+            },
+            {
+              "x": 12,
+              "y": 0,
+              "width": 12,
+              "height": 9,
+              "content": {
+                "$ref": "#/spec/panels/launcher-list"
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}

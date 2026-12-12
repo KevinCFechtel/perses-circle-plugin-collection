@@ -135,8 +135,9 @@ export function EditorFrame({ title, readonly, children }: { title: string; read
 
 const emptyEntries: never[] = [];
 
-export function ListEditor<T>({ label, add, items = emptyEntries, onChange, children, reorder }: {
+export function ListEditor<T>({ label, entryLabel, add, items = emptyEntries, onChange, children, reorder }: {
   label: string;
+  entryLabel?: string;
   add: (items: T[]) => T;
   items?: T[];
   onChange: (items: T[] | undefined) => void;
@@ -151,15 +152,17 @@ export function ListEditor<T>({ label, add, items = emptyEntries, onChange, chil
           <legend>{label} · {index + 1}</legend>
           {children(item, (value) => onChange(items.with(index, value)), index)}
           {reorder && index > 0 && (
-            <button type="button" onClick={() => onChange([...items.slice(0, index - 1), item, ...items.slice(index - 1, index), ...items.slice(index + 1)])}>Move up</button>
+            <button type="button" onClick={() => onChange([...items.slice(0, index - 1), item, ...items.slice(index - 1, index), ...items.slice(index + 1)])}>
+              {entryLabel ? `Move ${entryLabel} up` : 'Move up'}
+            </button>
           )}
           <button type="button" onClick={() => {
             const next = items.filter((_, position) => position !== index);
             onChange(next.length ? next : undefined);
-          }}>Remove</button>
+          }}>{entryLabel ? `Remove ${entryLabel}` : 'Remove'}</button>
         </fieldset>
       ))}
-      <button type="button" onClick={() => onChange([...items, add(items)])}>Add entry</button>
+      <button type="button" onClick={() => onChange([...items, add(items)])}>{entryLabel ? `Add ${entryLabel}` : 'Add entry'}</button>
     </details>
   );
 }
