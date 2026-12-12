@@ -51,7 +51,7 @@ describe('CircleLinks', () => {
     const inherited = screen.getByRole('link', { name: 'Inherit' });
     expect(inherited.closest('ul')).toHaveAttribute('data-layout', 'grid');
     expect(inherited).not.toHaveAttribute('target');
-    const explicitNewTab = screen.getByRole('link', { name: /^New tab/ });
+    const explicitNewTab = screen.getByRole('link', { name: 'New tab (opens in a new tab)' });
     expect(explicitNewTab).toHaveAttribute('href', '#new');
     expect(explicitNewTab).toHaveAttribute('target', '_blank');
     expect(explicitNewTab).toHaveAttribute('rel', 'noopener noreferrer');

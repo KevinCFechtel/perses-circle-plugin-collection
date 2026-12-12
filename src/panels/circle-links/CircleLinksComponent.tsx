@@ -23,8 +23,8 @@ function LinkEntry({ link, openInNewTab, showExternalIcon }: {
         <strong>{link.name}</strong>
         {link.description && <span className="cp-links-description">{link.description}</span>}
         {!href && <span className="cp-links-description">Invalid URL</span>}
-        {external && <span className="cp-sr"> (external link)</span>}
-        {href && newTab && <span className="cp-sr"> (opens in a new tab)</span>}
+        {external && <>{' '}<span className="cp-sr">(external link)</span></>}
+        {href && newTab && <>{' '}<span className="cp-sr">(opens in a new tab)</span></>}
       </span>
       {external && <OpenInNew className="cp-links-external" aria-hidden="true" />}
     </>
